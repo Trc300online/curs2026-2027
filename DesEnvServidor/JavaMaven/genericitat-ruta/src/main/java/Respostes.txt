@@ -1,0 +1,65 @@
+1. Comparació entre RepositoriEtapes i RepositoriRefugis
+- Quines coses canvien d'una classe a l'altra?
+  Només el nom de la classe i els tipus de dades que gestionen (l'estructura, els atributs interns, els bucles i la lògica dels mètodes guardar, cercar, tots i quants són idèntics).
+- Quines són tipus?
+  Canvien dos tipus concrets:
+  * El tipus de l'element guardat: Etapa vs Refugi.
+  * El tipus de l'identificador (ID) de cada element: String (per a les etapes) vs Integer (per als refugis).
+
+2. Substitució per RepositoriObject
+a) Com s'hauria d'escriure la línia del Main?
+   Com que cercar retorna un Object, caldria fer un càsting explícit:
+   Etapa etapa = (Etapa) etapes.cercar("E3");
+
+b) Línia que compili però falli en executar-se o guardi una cosa que no toca:
+   Qualsevol inserció d'un tipus equivocat compilarà perquè tot hereta d'Object (per exemple, guardar un refugi dins el repositori d'etapes):
+   etapes.guardar(new Refugi(206, "Refugi nou", 30));
+   (Nota: Això provocaria una excepció ClassCastException en temps d'execució més endavant en intentar recuperar-lo o recórrer la llista fent càsting a Etapa).
+
+c) Què guanyaríem i què perdríem?
+   - Guanyaríem: Reutilització de codi. Només mantindríem una sola classe per a qualsevol entitat (etapes, refugis, fonts, miradors...).
+   - Perdríem: Seguretat de tipus en temps de compilació (type safety). El compilador no ens avisaria si barregem objectes de diferents tipus, ens obligaria a omplir el codi de càstings manuals i ens exposaríem a errors en temps d'execució (ClassCastException).
+
+3. Capçalera de la classe genèrica Repositori
+   public class Repositori<T extends Identificable<ID>, ID>
+
+a) Quants paràmetres de tipus necessita? Per què?
+   En necessita dos (T i ID): un per representar el tipus de l'element que emmagatzema (ex. Etapa o Refugi) i un altre per representar el tipus del seu identificador (ex. String o Integer), ja que no totes les entitats tenen el mateix tipus d'ID.
+
+b) Què ha de saber el compilador i com s'escriu?
+   El compilador ha de tenir la garantia que qualsevol tipus T que es passi al repositori disposa del mètode getId() i que aquest retorna un valor del tipus ID. Això s'aconsegueix aplicant una restricció (bounded type parameter) amb extends sobre la interfície: T extends Identificable<ID>.
+
+
+5. Anàlisi línia per línia sense executar
+
+a) Repositori<Refugi, String> r1 = new Repositori<>();
+   No compila. Refugi implementa Identificable<Integer>, per tant, el seu identificador és Integer i no coincideix amb el segon paràmetre String que exigeix la restricció T extends Identificable<ID>.
+
+b) Repositori<String, String> r2 = new Repositori<>();
+   No compila. La classe String de Java no implementa la interfície Identificable<String>, així que no compleix la restricció de la capçalera.
+
+c) Repositori<Etapa, int> r3 = new Repositori<>();
+   No compila. Els genèrics en Java no accepten tipus primitius (int); s'hauria d'utilitzar la classe embolcall Integer.
+
+d) etapes.guardar(new Refugi(206, "Coll de sa Gramola", 24));
+   No compila. La variable etapes està tipada com a Repositori<Etapa, String>. El mètode guardar només accepta objectes de tipus Etapa, no Refugi.
+
+e) Refugi tossals = refugis.cercar("203");
+   No compila. El repositori refugis té com a tipus d'identificador Integer, per tant el mètode cercar espera un número enter (203), no una cadena de text ("203").
+
+f) System.out.println(refugis.cercar(204).getPlaces());
+   Compila. En executar-se, cerca el refugi amb ID 204 (que existeix a les dades inicials), retorna l'objecte Refugi sense necessitat de càsting i imprimeix per consola el seu nombre de places. (Nota: si el 204 no existís i retornés null, llançaria un NullPointerException).
+
+g) etapes.tots().add(new Etapa("E6", "Pollença Formentor", 20.0, 400));
+   Compila. El comportament en execució depèn de com s'hagi implementat el mètode tots() a Repositori:
+   - Si retorna una còpia (ex. new ArrayList<>(elements)), s'afegeix a la llista temporal però no es guarda dins el repositori.
+   - Si retorna la llista interna original (return elements;), es modifica directament el repositori saltant-se el control de duplicats del mètode guardar().
+   - Si retorna una llista immutable (ex. List.copyOf(...) o Collections.unmodifiableList(...)), llança una excepció UnsupportedOperationException en temps d'execució.
+
+6. Mètode mostrar(List<Object> elements)
+- Compila la crida mostrar(etapes.tots());? Per què?
+  No compila. En Java, els genèrics són invariants: encara que Etapa sigui subtipus d'Object, una List<Etapa> no és un subtipus de List<Object>. Si el compilador ho permetés, dins del mètode mostrar es podria fer elements.add(new Refugi(...)), corrompent la llista original d'etapes.
+
+- Com canviaríeu la capçalera de mostrar perquè accepti una llista de qualsevol tipus?
+  Utilitzant un comodí no acotat (unbounded wildcard) ?:
+  static void mostrar(List<?> elements)
