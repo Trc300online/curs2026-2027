@@ -13,16 +13,34 @@ public class IncidenciaDaoJpa implements IncidenciaDao {
 
     @Override
     public List<Incidencia> totes() {
-        throw new UnsupportedOperationException("Falta fer la passa 1");
+
+        return Persistencia.fabrica().callInTransaction(em -> {
+            return em.createQuery(
+                    "SELECT i FROM Incidencia i ORDER BY i.id",
+                    Incidencia.class
+            ).getResultList();
+        });
     }
 
     @Override
     public void insereix(Incidencia incidencia) {
-        throw new UnsupportedOperationException("Falta fer la passa 2");
+        Persistencia.fabrica().runInTransaction(em -> {
+            em.persist(incidencia);
+        });
     }
 
     @Override
     public boolean resol(int id) {
-        throw new UnsupportedOperationException("Falta fer la passa 3");
+        return Persistencia.fabrica().callInTransaction(em -> {
+            Incidencia incidencia = em.find(Incidencia.class, id);
+
+            if (incidencia == null) {
+                return false;
+            }
+
+            incidencia.setResolta(true);
+
+            return true;
+        });
     }
 }

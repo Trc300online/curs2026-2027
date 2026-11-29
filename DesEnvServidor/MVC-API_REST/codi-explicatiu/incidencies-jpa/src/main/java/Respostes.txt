@@ -1,0 +1,8 @@
+1- ha desaparegut el getById(), la seva funcio ara s'empra a resol(int id) per seleccionar la incidencia que es vol resoldre
+
+2- L'UPDATE no està escrit directament al codi, sinó que Hibernate el genera automàticament quan detecta que hem modificat l'entitat amb setResolta(true).
+   Al log actualitza les columnes aula, descripcio, prioritat i resolta. Si ho haguéssim fet manualment amb JDBC, només hauríem d'actualitzar la columna resolta, ja que és l'única que hem modificat, utilitzant WHERE id = ? per identificar la incidència.
+
+3- jakarta.persistence.PersistenceException: Unable to build Hibernate SessionFactory  [persistence unit: aula]
+
+4- No es guardaria automàticament. Després de callInTransaction, la transacció ja ha finalitzat i l'entitat ja no està gestionada per l'EntityManager. Per tant, modificar-la amb setResolta(true) no provoca cap UPDATE a la base de dades.

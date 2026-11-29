@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/MVC-API_REST.iml" filepath="$PROJECT_DIR$/.idea/MVC-API_REST.iml" />
+      <module fileurl="file://$PROJECT_DIR$/codi-explicatiu/incidencies-jpa/incidencies-jpa.iml" filepath="$PROJECT_DIR$/codi-explicatiu/incidencies-jpa/incidencies-jpa.iml" />
     </modules>
   </component>
 </project>

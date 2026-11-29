@@ -1,7 +1,6 @@
 package model;
 
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.io.Serializable;
@@ -10,10 +9,12 @@ import java.io.Serializable;
  * Un JavaBean: Serializable, constructor sense arguments, camps privats i getters i setters.
  * El nom dels getters és el que després usa la vista: ${i.aula} crida getAula().
  */
+@Entity
+@Table(name = "incidencia")
 public class Incidencia implements Serializable {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private String aula;
     private String descripcio;
