@@ -1,7 +1,10 @@
 function pintarUsuaris(usuaris) {
 
+    console.log(usuaris);
+
     let table = document.createElement("table");
     table.id = "table";
+    table.style.border = "1px solid black";
 
     let header = document.createElement("tr");
     header.id = "header";
