@@ -1,4 +1,68 @@
 function pintarUsuaris(usuaris) {
+
+    let table = document.createElement("table");
+    table.id = "table";
+
+    let header = document.createElement("tr");
+    header.id = "header";
+
+    let usernameTH = document.createElement("th");
+    usernameTH.innerText = "Username - ";
+
+    let nameTH = document.createElement("th");
+    nameTH.innerText = "name - ";
+
+    let surname1TH = document.createElement("th");
+    surname1TH.innerText = "surname1 - ";
+
+    let surname2TH = document.createElement("th");
+    surname2TH.innerText = "surname2 - ";
+
+    let transportTH = document.createElement("th");
+    transportTH.innerText = "transport";
+
+    header.appendChild(usernameTH);
+    header.appendChild(nameTH);
+    header.appendChild(surname1TH);
+    header.appendChild(surname2TH);
+    header.appendChild(transportTH);
+
+    table.appendChild(header);
+
+    document.querySelector("#app").appendChild(table);
+
+    for (const user of usuaris) {
+        let tr = document.createElement("tr");
+        let usernameTD = document.createElement("td");
+        usernameTD.innerText = user.username;
+
+        let nameTD = document.createElement("td");
+        nameTD.innerText = user.name;
+
+        let surname1TD = document.createElement("td");
+        surname1TD.innerText = user.surname1;
+
+        let surname2TD = document.createElement("td");
+        surname2TD.innerText = user.surname2;
+
+        let transportTD = document.createElement("td");
+        transportTD.innerText = user.transport;
+
+        tr.appendChild(usernameTD);
+        tr.appendChild(nameTD);
+        tr.appendChild(surname1TD);
+        tr.appendChild(surname2TD);
+        tr.appendChild(transportTD);
+
+        document.querySelector("#table").appendChild(tr);
+
+    }
+}
+
+
+// versio Paulo
+/*
+function pintarUsuaris(usuaris) {
     const app = document.getElementById("app");
 
     const taula = document.createElement("table");
@@ -64,12 +128,12 @@ function pintarUsuaris(usuaris) {
         //Inicials
         const tdInicials = document.createElement("td");
 
-        /*tdInicials.textContent =
+        /!*tdInicials.textContent =
             usuari.name.charAt(0) +
             usuari.surname1.charAt(0);
 
 
-        trFila.appendChild(tdInicials);*/
+        trFila.appendChild(tdInicials);*!/
 
         //Transport
         const tdTransport = document.createElement("td");
@@ -86,4 +150,4 @@ function pintarUsuaris(usuaris) {
 
     taula.appendChild(body);
     app.appendChild(taula);
-}
+}*/
