@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+<button id="regular">Boto normal</button>
+<button id="arrow">Boto arrow</button>
+
+<script>
+    /*
+    * 1 - Arrow Functions
+    *
+    *   regular:
+    *       function x(p1, p2) {
+    *           return y;
+    *       }
+    *
+    *   arrow:
+    *       x(p1, p2) => y // la "=>" == return
+    *
+    *   ex: fetch("...").then(x => x.json())
+    *           =               ^ canvia l'SCOPE del This
+    *       fetch("...").then(function(x) { return x.json()})
+    * */
+    // REGULAR FN --> SCOPE = INSTANCIA
+    document.querySelector("#regular").addEventListener("click", function () {
+        console.log("Regular");
+        console.log(this);
+        this.style.backgroundColor = "red";
+    });
+
+    // ARROW FN --> SCOPE = DEFINICIÓ
+    document.querySelector("#arrow").addEventListener("click", ()=>{
+        console.log("Arrow");
+        console.log(this);
+        this.style.backgroundColor = "blue";
+    });
+
+    //EXEMPLE 2
+    function Persona(nom, cognom1, cognom2) {
+        this.nom = nom;
+        this.cognom1 = cognom1;
+        this.cognom2 = cognom2;
+
+        //regular fn
+        this.regular = function() {
+            console.log(this.nom);
+        }
+
+        //arrow fn
+        this.arrow = ()=>this.nom;
+    }
+
+
+    const miquel = new Persona("Miquel", "Gaià", "Pascual");
+    //miquel.inicials = inicials;
+
+    function inicials() {
+        return this.nom[0] + this.cognom1[0] + this.cognom2[0];
+    }
+
+    const inic = inicials.bind(miquel);
+
+    console.log(inic())
+
+    console.log(miquel.nom, miquel.cognom1, miquel.regular(), miquel.arrow());
+
+    const nom = "Maria";
+
+    function  regular1(){
+        const edat = 10;
+        console.log(nom, edat);
+    }
+
+    const arrow1 = ()=>{
+        const edat = 10;
+        console.log("arrow", nom, edat);
+    }
+
+    regular1();
+    arrow1();
+
+    //this dins un objecte
+
+    const persona = {
+        nom: "maria",
+        regular: function () {
+            console.log("Persona obj regular", this.nom);
+        },
+        arrow: ()=>{
+            console.log("Persona obj arrow", this.nom);
+        }
+    }
+
+    persona.regular();
+    persona.arrow();
+
+    //exemple amb callback
+
+    const contadorRegular = {
+        valor: 10,
+        incremetar() {
+            setTimeout(function (){
+                this.valor++;
+                console.log(this.valor, this);
+            }, 1000)
+        }
+    }
+
+    const contadorArrow = {
+        valor: 10,
+        incremetar() {
+            setTimeout(()=>{
+                this.valor++;
+                console.log(this.valor, this);
+            }, 1000)
+        }
+    }
+
+    contadorRegular.incremetar();
+    contadorArrow.incremetar();
+
+</script>
+</body>
+</html>
