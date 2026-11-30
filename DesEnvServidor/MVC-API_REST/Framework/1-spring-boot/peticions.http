@@ -1,0 +1,24 @@
+### Obriu aquest fitxer a IntelliJ, amb l'aplicació en marxa, i premeu ▶ al costat de cada petició.
+### Cada petició s'acaba amb ###. La resposta surt a baix: l'estat, les capçaleres i el cos.
+### Totes són GET: també les podeu provar al navegador.
+
+### Text: Content-Type: text/plain. Executau-la dues vegades
+GET http://localhost:8080/hola
+
+### Totes les tasques: un array JSON. Content-Type: application/json
+GET http://localhost:8080/api/tasques
+
+### Un paràmetre: les que no estan fetes
+GET http://localhost:8080/api/tasques?feta=false
+
+### Un tros de la URL: la tasca 2, un objecte JSON
+GET http://localhost:8080/api/tasques/2
+
+### Una que no existeix: 404, sense cos
+GET http://localhost:8080/api/tasques/99
+
+### Un id que no és un número: 400. El cos l'escriu Spring Boot
+GET http://localhost:8080/api/tasques/abc
+
+### Una URL que no és de cap mètode: 404, també amb el JSON de Spring Boot
+GET http://localhost:8080/api/tasca
