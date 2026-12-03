@@ -1,0 +1,3 @@
+1- perque la primera peticio retorna una llista filtrada per impresores, la cual es buida perque no tenim impresores a la API.
+
+2- Spring mostra un error indicant que no detecta cap Bean de GestorMaterial. el @Service fa que Spring detecti la clase coma component i permet injectarla al constructor de EquipController.

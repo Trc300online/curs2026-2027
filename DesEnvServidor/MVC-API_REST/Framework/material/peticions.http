@@ -1,0 +1,19 @@
+### Obriu aquest fitxer a IntelliJ, amb l'aplicació en marxa, i premeu ▶ al costat de cada petició.
+
+### 1. Tots els equips: un array de 5
+GET http://localhost:8080/api/equips
+
+### 1. Només els portàtils: 3
+GET http://localhost:8080/api/equips?tipus=portatil
+
+### 1. Un tipus que no hi és: un array buit, i un 200
+GET http://localhost:8080/api/equips?tipus=impressora
+
+### 2. Un equip
+GET http://localhost:8080/api/equips/PROJ-01
+
+### 2. Un que no existeix: 404, sense cos
+GET http://localhost:8080/api/equips/PROJ-99
+
+### 3. Ampliació: els disponibles, 4
+GET http://localhost:8080/api/equips/disponibles
