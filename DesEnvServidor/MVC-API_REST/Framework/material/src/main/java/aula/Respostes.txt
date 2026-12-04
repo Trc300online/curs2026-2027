@@ -1,3 +1,18 @@
 1- perque la primera peticio retorna una llista filtrada per impresores, la cual es buida perque no tenim impresores a la API.
 
 2- Spring mostra un error indicant que no detecta cap Bean de GestorMaterial. el @Service fa que Spring detecti la clase coma component i permet injectarla al constructor de EquipController.
+
+Part 2:
+
+1- Perquè al projecte 2-crud cada vegada que es crea un recurs s'utilitza un identificador nou generat automàticament.
+    En canvi, al projecte del material, el codi de l'equip el tria l'usuari. Per tant, pot passar que intenti crear un equip amb un codi que ja existeix. En aquest cas, es retorna un 409 Conflict.
+
+2- Amb el codi actual, Jackson crea un objecte Equip amb els camps a null i disponible a false.
+   Com que no hi ha cap validació, gestor.crea() accepta l'objecte i retorna un 201 Created. La llista d'equips contindrà un equip sense codi, tipus ni descripció.
+   El que hauria de passar és retornar un 400 Bad Request, perquè falten les dades obligatòries per crear un equip.
+
+3- - GestorMaterial decideix si es pot crear l'equip i comprova si el codi ja existeix.
+   - EquipController decideix quin codi HTTP ha de retornar. Si el codi està repetit, retorna 409 Conflict.
+
+   No ho fa tot la mateixa classe perquè cada una té una responsabilitat diferent. El gestor controla les dades i
+   la lògica del programa, mentre que el controlador gestiona les peticions HTTP i les respostes.
