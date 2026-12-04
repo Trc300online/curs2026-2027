@@ -1,4 +1,4 @@
-function pintarUsuaris(usuaris) {
+export function pintarUsuaris(usuaris) {
 
     console.log(usuaris);
 
