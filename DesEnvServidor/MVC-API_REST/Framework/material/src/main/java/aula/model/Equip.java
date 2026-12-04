@@ -1,33 +1,50 @@
 package aula.model;
 
-/** Un equip del departament que es pot prestar. Al JSON surt amb els getters. */
+/**
+ * Un equip del departament que es pot prestar. Al JSON surt amb els getters.
+ * Del JSON d'una petició, Jackson en fa un amb el constructor buit i els setters.
+ * El que no du el JSON, queda com estava: null, o false.
+ */
 public class Equip {
 
-    private final String codi;            // PORT-01, PROJ-01... No n'hi pot haver dos d'iguals
-    private final String tipus;           // portatil, projector o tauleta
-    private final String descripcio;
-    private final boolean disponible;     // fals si està prestat
+    private String codi;            // PORT-01, PROJ-01... És el que identifica l'equip: va a la URL
+    private String tipus;           // portatil, projector o tauleta
+    private String descripcio;
+    private boolean disponible;     // fals si està prestat
 
-    public Equip(String codi, String tipus, String descripcio, boolean disponible) {
-        this.codi = codi;
-        this.tipus = tipus;
-        this.descripcio = descripcio;
-        this.disponible = disponible;
+    public Equip() {
     }
+
 
     public String getCodi() {
         return codi;
+    }
+
+    public void setCodi(String codi) {
+        this.codi = codi;
     }
 
     public String getTipus() {
         return tipus;
     }
 
+    public void setTipus(String tipus) {
+        this.tipus = tipus;
+    }
+
     public String getDescripcio() {
         return descripcio;
     }
 
+    public void setDescripcio(String descripcio) {
+        this.descripcio = descripcio;
+    }
+
     public boolean isDisponible() {
         return disponible;
+    }
+
+    public void setDisponible(boolean disponible) {
+        this.disponible = disponible;
     }
 }
