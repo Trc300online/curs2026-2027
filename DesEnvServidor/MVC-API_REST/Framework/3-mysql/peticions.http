@@ -1,0 +1,54 @@
+### Obriu aquest fitxer a IntelliJ, amb MySQL i l'aplicació en marxa, i premeu ▶ al costat de cada petició.
+### Són les peticions de 2-crud. Mirau també la consola de l'aplicació: cada petició hi deixa el seu SQL.
+### Ara les dades són a MySQL: el que creau es queda, encara que reinicieu l'aplicació.
+
+### Totes les tasques: 200. A la consola, un select
+GET http://localhost:8080/api/tasques
+
+### Les que no estan fetes: el findByFeta del repositori
+GET http://localhost:8080/api/tasques?feta=false
+
+### Crear-ne una: 201. A la consola, un insert. Location diu quin id li ha posat MySQL
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{
+  "titol": "Fer l'activitat",
+  "feta": false,
+  "dataLimit": "2027-01-20"
+}
+
+### Ara reiniciau l'aplicació (Ctrl+F9), i tornau a demanar la llista: la tasca nova hi és
+GET http://localhost:8080/api/tasques
+
+### Modificar-la: 200, i a la consola, un select i un update. Canviau el 4 per l'id del POST
+PUT http://localhost:8080/api/tasques/4
+Content-Type: application/json
+
+{
+  "titol": "Fer l'activitat",
+  "feta": true,
+  "dataLimit": "2027-01-20"
+}
+
+### Comprovau que el canvi s'ha guardat (PROVA 4)
+GET http://localhost:8080/api/tasques/4
+
+### Esborrar-la: 204. Executau-la dues vegades: la segona, 404
+DELETE http://localhost:8080/api/tasques/4
+
+### Una que no existeix: 404
+GET http://localhost:8080/api/tasques/99
+
+### El client envia un id: el servidor l'ignora (PROVA 3)
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{ "id": 1, "titol": "Trepitjada", "feta": false }
+
+### Un JSON buit: a 2-crud era un 201. Ara, un 500: MySQL no accepta una tasca sense títol.
+### La passa 5, la validació, en farà un 400
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{}

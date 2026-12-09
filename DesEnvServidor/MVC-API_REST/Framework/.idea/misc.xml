@@ -5,6 +5,7 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/holaspring/pom.xml" />
+        <option value="$PROJECT_DIR$/3-mysql/pom.xml" />
       </list>
     </option>
   </component>
