@@ -1,0 +1,20 @@
+1- Perquè no hem canviat els mètodes públics de GestorMaterial: mantenen els mateixos noms,
+   paràmetres i valors de retorn.
+
+   El EquipController continua cridant els mateixos mètodes, però ara GestorMaterial utilitza
+   EquipRepository per consultar i modificar les dades a MySQL en lloc d'utilitzar un Map.
+
+2- L'API probablement retorna un 200 OK i mostra l'equip modificat en la resposta,
+   però a MySQL les dades continuen sense canviar.
+
+   Això passa perquè, sense @Transactional, els canvis que feim amb els setters no es guarden automàticament a la base de dades.
+   L'entitat es modifica en memòria, però no es confirma cap transacció que guardi els canvis.
+
+3- Ara probablement retorna un 500 Internal Server Error.
+
+   L'error es produeix perquè enviam un equip sense dades, i quan el codi intenta guardar-lo a MySQL,
+   alguna columna obligatòria no té valor.
+
+   Qui l'ha aturat és MySQL, perquè no permet inserir un registre que no compleix les restriccions de la taula.
+
+   Hauria de retornar un 400 Bad Request, perquè el client ha enviat unes dades incorrectes o incompletes.

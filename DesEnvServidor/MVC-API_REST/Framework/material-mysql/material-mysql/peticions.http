@@ -1,0 +1,66 @@
+### Obriu aquest fitxer a IntelliJ, amb MySQL i l'aplicació en marxa, i premeu ▶ al costat de cada petició.
+### Són les peticions de material-crud: han de tornar el mateix, ara amb les dades a MySQL.
+### Mirau també la consola de l'aplicació: cada petició hi deixa el seu SQL.
+
+### 200: els cinc equips. Quan acabeu la part 2, cada un du el seu id
+GET http://localhost:8080/api/equips
+
+### 200: un equip
+GET http://localhost:8080/api/equips/PROJ-01
+
+### 200: només els portàtils
+GET http://localhost:8080/api/equips?tipus=portatil
+
+### 200: els que es poden prestar ara
+GET http://localhost:8080/api/equips/disponibles
+
+### 201, amb l'equip i la capçalera Location
+POST http://localhost:8080/api/equips
+Content-Type: application/json
+
+{
+  "codi": "PROJ-02",
+  "tipus": "projector",
+  "descripcio": "BenQ, carro 2",
+  "disponible": true
+}
+
+### Ara reiniciau l'aplicació (Ctrl+F9). Si les dades són a MySQL, el projector nou continua aquí
+GET http://localhost:8080/api/equips/PROJ-02
+
+### 409, sense cos: PORT-01 ja hi és
+POST http://localhost:8080/api/equips
+Content-Type: application/json
+
+{
+  "codi": "PORT-01",
+  "tipus": "portatil",
+  "descripcio": "Repetit",
+  "disponible": true
+}
+
+### 200: el projector nou, ara al carro 3. Reiniciau, i comprovau que el canvi s'ha guardat
+PUT http://localhost:8080/api/equips/PROJ-02
+Content-Type: application/json
+
+{
+  "codi": "PROJ-02",
+  "tipus": "projector",
+  "descripcio": "BenQ, carro 3",
+  "disponible": true
+}
+
+### 204, sense cos. Executau-la dues vegades: la segona, 404
+DELETE http://localhost:8080/api/equips/PROJ-02
+
+### 204: prestar PORT-01. Dues vegades: la segona, 409
+POST http://localhost:8080/api/equips/PORT-01/prestec
+
+### 204: tornar-lo. Dues vegades: la segona, 409
+DELETE http://localhost:8080/api/equips/PORT-01/prestec
+
+### Part 5, si acabau abans. 200: TAUL-01 i PORT-03
+GET http://localhost:8080/api/equips?text=armari
+
+### Part 5, si acabau abans. 200: PORT-01 i PORT-02
+GET http://localhost:8080/api/equips?tipus=portatil&text=LENOVO

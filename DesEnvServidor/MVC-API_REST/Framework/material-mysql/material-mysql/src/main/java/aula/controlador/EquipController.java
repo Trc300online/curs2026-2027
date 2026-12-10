@@ -1,0 +1,107 @@
+package aula.controlador;
+
+import aula.model.Equip;
+import aula.model.GestorMaterial;
+import aula.model.ResultatPrestec;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * La solució de material-crud. No l'heu de tocar: el controlador només coneix el gestor,
+ * i el gestor tendrà els mateixos mètodes. Només el canviareu a la part 5, si hi arribau.
+ */
+@RestController
+@RequestMapping("/api/equips")
+public class EquipController {
+
+    private final GestorMaterial gestor;
+
+    public EquipController(GestorMaterial gestor) {
+        this.gestor = gestor;
+    }
+
+    // ── Llegir ──
+
+    // GET /api/equips i GET /api/equips?tipus=portatil
+    @GetMapping
+    public List<Equip> llista(@RequestParam(required = false) String tipus) {
+        return gestor.llista(tipus);
+    }
+
+    // GET /api/equips/PROJ-01: 200 amb l'equip, o 404
+    @GetMapping("/{codi}")
+    public ResponseEntity<Equip> un(@PathVariable String codi) {
+        return ResponseEntity.of(gestor.cerca(codi));
+    }
+
+    // GET /api/equips/disponibles: els que es poden prestar ara
+    @GetMapping("/disponibles")
+    public List<Equip> disponibles() {
+        return gestor.disponibles();
+    }
+
+    // ── Crear, modificar i esborrar ──
+
+    // POST /api/equips: 201 amb l'equip i la capçalera Location, o 409 si el codi ja hi és
+    @PostMapping
+    public ResponseEntity<Equip> crea(@RequestBody Equip equip) {
+        Optional<Equip> nou = gestor.crea(equip);
+        if (nou.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+        URI on = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{codi}").buildAndExpand(nou.get().getCodi()).toUri();
+        return ResponseEntity.created(on).body(nou.get());
+    }
+
+    // PUT /api/equips/PROJ-01: 200 amb l'equip modificat, o 404
+    @PutMapping("/{codi}")
+    public ResponseEntity<Equip> modifica(@PathVariable String codi, @RequestBody Equip equip) {
+        return ResponseEntity.of(gestor.modifica(codi, equip));
+    }
+
+    // DELETE /api/equips/PROJ-01: 204 sense cos, o 404
+    @DeleteMapping("/{codi}")
+    public ResponseEntity<Void> esborra(@PathVariable String codi) {
+        if (gestor.esborra(codi)) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    // ── El préstec, un recurs dins l'equip ──
+
+    // POST /api/equips/PORT-01/prestec: crear el préstec. 204, 404, o 409 si ja estava prestat
+    @PostMapping("/{codi}/prestec")
+    public ResponseEntity<Void> presta(@PathVariable String codi) {
+        return resposta(gestor.presta(codi));
+    }
+
+    // DELETE /api/equips/PORT-01/prestec: acabar el préstec. 204, 404, o 409 si no estava prestat
+    @DeleteMapping("/{codi}/prestec")
+    public ResponseEntity<Void> torna(@PathVariable String codi) {
+        return resposta(gestor.torna(codi));
+    }
+
+    private ResponseEntity<Void> resposta(ResultatPrestec resultat) {
+        return switch (resultat) {
+            case FET -> ResponseEntity.noContent().build();
+            case NO_EXISTEIX -> ResponseEntity.notFound().build();
+            case JA_ESTAVA -> ResponseEntity.status(HttpStatus.CONFLICT).build();
+        };
+    }
+}
