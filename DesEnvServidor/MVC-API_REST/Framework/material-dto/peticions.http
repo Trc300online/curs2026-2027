@@ -1,0 +1,64 @@
+### Obriu aquest fitxer a IntelliJ, amb MySQL i l'aplicació en marxa, i premeu ▶ al costat de cada petició.
+### El comentari de cada una diu què ha de passar quan l'activitat estigui acabada.
+### Ara mateix, l'API torna l'entitat: provau-les abans de començar, i mirau què hi sobra.
+
+### Part 1. 200: els cinc equips, amb la data d'alta. Sense l'id ni el preu
+GET http://localhost:8080/api/equips
+
+### Part 1. 200: el projector, sense l'id ni el preu
+GET http://localhost:8080/api/equips/PROJ-01
+
+### Part 1. 200: els que es poden prestar ara, sense l'id ni el preu
+GET http://localhost:8080/api/equips/disponibles
+
+### Part 2. 201. L'id, "disponible" i "dataAlta" els decideix el servidor: true i la data d'avui.
+### El preu es guarda, però no surt a la resposta
+POST http://localhost:8080/api/equips
+Content-Type: application/json
+
+{
+  "id": 1,
+  "codi": "PROJ-02",
+  "tipus": "projector",
+  "descripcio": "BenQ, carro 2",
+  "preu": 529.90,
+  "disponible": false,
+  "dataAlta": "2020-01-01"
+}
+
+### Part 2. PORT-01 continua sent PORT-01
+GET http://localhost:8080/api/equips/PORT-01
+
+### Part 2. 409, sense cos: PROJ-02 ja hi és (executau abans el POST anterior)
+POST http://localhost:8080/api/equips
+Content-Type: application/json
+
+{
+  "codi": "PROJ-02",
+  "tipus": "projector",
+  "descripcio": "Repetit",
+  "preu": 100.00
+}
+
+### Part 3. 200. PORT-02 continua prestat, i amb la seva data d'alta: el PUT no les pot canviar.
+### Un equip només es presta i es torna amb /prestec
+PUT http://localhost:8080/api/equips/PORT-02
+Content-Type: application/json
+
+{
+  "codi": "PORT-02",
+  "tipus": "portatil",
+  "descripcio": "Lenovo, aula 204",
+  "preu": 649.00,
+  "disponible": true,
+  "dataAlta": "2020-01-01"
+}
+
+### 204. Esborrar el projector nou
+DELETE http://localhost:8080/api/equips/PROJ-02
+
+### 204: prestar PORT-01, i tornar-lo. Han de continuar funcionant
+POST http://localhost:8080/api/equips/PORT-01/prestec
+
+###
+DELETE http://localhost:8080/api/equips/PORT-01/prestec

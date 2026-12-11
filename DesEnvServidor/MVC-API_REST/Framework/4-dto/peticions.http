@@ -1,0 +1,52 @@
+### Obriu aquest fitxer a IntelliJ, amb MySQL i l'aplicació en marxa, i premeu ▶ al costat de cada petició.
+### Les peticions de 3-mysql, ara amb DTO. Usa la seva base de dades, api_tasques_dto.
+
+### Totes: 200. Cada una du "endarrerida" i "creada", en l'ordre del record TascaDto.
+### La 7 no està feta i ja ha vençut: surt amb "endarrerida": true (segons el dia, també la 9 i la 8)
+GET http://localhost:8080/api/tasques
+
+### Una: 200
+GET http://localhost:8080/api/tasques/2
+
+### Crear-ne una amb un id, una data de creació i "endarrerida": Jackson els ignora.
+### 201, amb un id nou i la data d'ara. (PROVA 1: amb fail-on-unknown-properties, un 400)
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{
+  "id": 1,
+  "titol": "Fer l'activitat",
+  "feta": false,
+  "dataLimit": "2027-01-20",
+  "creada": "2020-01-01T00:00:00",
+  "endarrerida": true
+}
+
+### La tasca 1 continua sent la d'abans: ja no cal cap setId(null)
+GET http://localhost:8080/api/tasques/1
+
+### Modificar-la: 200, i "creada" no canvia. Canviau l'11 per l'id que us ha tornat el POST
+PUT http://localhost:8080/api/tasques/11
+Content-Type: application/json
+
+{
+  "titol": "Fer l'activitat",
+  "feta": true,
+  "dataLimit": "2027-01-20",
+  "creada": "2020-01-01T00:00:00"
+}
+
+### Esborrar-la: 204
+DELETE http://localhost:8080/api/tasques/11
+
+### Sense "feta": 400. TascaPeticio té un boolean, que no pot ser null, i Jackson 3 no s'inventa el false
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{ "titol": "Sense feta" }
+
+### Sense "titol": un 500, com a 3-mysql. MySQL no accepta una tasca sense títol. La passa 5 en farà un 400
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{ "feta": false }
