@@ -1,10 +1,13 @@
 package aula.model;
 
+import aula.dto.EquipDto;
+import aula.dto.EquipPeticio;
 import aula.mapper.EquipMapper;
 import aula.repositori.EquipRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,57 +29,76 @@ public class GestorMaterial {
     // ── Llegir
 
     /** Tots, o només els d'un tipus, o els que tenen un text a la descripció. */
-    public List<Equip> llista(String tipus, String text) {
+    public List<EquipDto> llista(String tipus, String text) {
+        List<Equip> resultats;
+
         if (text == null) {
-            return tipus == null ? equips.findAll() : equips.findByTipus(tipus);
+            resultats = tipus == null
+                    ? equips.findAll()
+                    : equips.findByTipus(tipus);
+        } else {
+            resultats = tipus == null
+                    ? equips.findByDescripcioContainingIgnoreCase(text)
+                    : equips.findByTipusAndDescripcioContainingIgnoreCase(tipus, text);
         }
-        return tipus == null
-                ? equips.findByDescripcioContainingIgnoreCase(text)
-                : equips.findByTipusAndDescripcioContainingIgnoreCase(tipus, text);
+
+        return resultats.stream()
+                .map(mapper::aDto)
+                .toList();
     }
 
     /** Buit si no n'hi ha cap amb aquest codi. */
-    public Optional<Equip> cerca(String codi) {
-        return equips.findByCodi(codi);
+    public Optional<EquipDto> cerca(String codi) {
+        return equips.findByCodi(codi).map(mapper::aDto);
     }
 
     /** Només els que es poden prestar ara. */
-    public List<Equip> disponibles() {
-        return equips.findByDisponibleTrue();
+    public List<EquipDto> disponibles() {
+        return equips.findByDisponibleTrue()
+                .stream()
+                .map(mapper::aDto)
+                .toList();
     }
-
     // ── Crear, modificar i esborrar
 
     /** El guarda i el torna, amb l'id que li ha posat MySQL. Buit si ja n'hi ha un amb el mateix codi. */
     @Transactional
-    public Optional<Equip> crea(Equip equip) {
-        if (equips.existsByCodi(equip.getCodi())) {
+    public Optional<EquipDto> crea(EquipPeticio peticio) {
+
+        if (equips.existsByCodi(peticio.codi())) {
             return Optional.empty();
         }
-        equip.setId(null);              // L'id el posa MySQL. Amb un id, save faria un UPDATE d'un altre equip
-        return Optional.of(equips.save(equip));
-    }
 
+        Equip equip = mapper.aEntitat(peticio);
+
+        equip.setDisponible(true);
+        equip.setDataAlta(LocalDate.now());
+
+        Equip guardat = equips.save(equip);
+
+        return Optional.of(mapper.aDto(guardat));
+    }
     /** Buit si no existeix. Canvia tots els camps, menys el codi i l'id. */
     @Transactional
-    public Optional<Equip> modifica(String codi, Equip dades) {
+    public Optional<EquipDto> modifica(String codi, EquipPeticio peticio) {
         Optional<Equip> trobat = equips.findByCodi(codi);
         if (trobat.isEmpty()) {
             return Optional.empty();
         }
         Equip equip = trobat.get();
-        equip.setTipus(dades.getTipus());
-        equip.setDescripcio(dades.getDescripcio());
-        equip.setDisponible(dades.isDisponible());
-        equip.setPreu(dades.getPreu());
-        equip.setDataAlta(dades.getDataAlta());
-        return Optional.of(equip);      // Cap save: en acabar la transacció, Hibernate fa l'UPDATE
+        mapper.actualitza(peticio, equip);
+        return Optional.of(mapper.aDto(equip));
     }
 
     /** Fals si no existia. */
     @Transactional
     public boolean esborra(String codi) {
-        return equips.deleteByCodi(codi) > 0;
+        Optional<Equip> trobat = equips.findByCodi(codi);
+        if (trobat.isEmpty()) {
+            return false;
+        }
+        equips.delete(trobat.get());
+        return true;
     }
 
     // ── Prestar i tornar

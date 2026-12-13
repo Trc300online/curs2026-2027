@@ -1,5 +1,7 @@
 package aula.controlador;
 
+import aula.dto.EquipDto;
+import aula.dto.EquipPeticio;
 import aula.model.Equip;
 import aula.model.GestorMaterial;
 import aula.model.ResultatPrestec;
@@ -38,20 +40,20 @@ public class EquipController {
 
     // GET /api/equips, ?tipus=portatil, ?text=armari i ?tipus=portatil&text=armari
     @GetMapping
-    public List<Equip> llista(@RequestParam(required = false) String tipus,
+    public List<EquipDto> llista(@RequestParam(required = false) String tipus,
                               @RequestParam(required = false) String text) {
         return gestor.llista(tipus, text);
     }
 
     // GET /api/equips/PROJ-01: 200 amb l'equip, o 404
     @GetMapping("/{codi}")
-    public ResponseEntity<Equip> un(@PathVariable String codi) {
+    public ResponseEntity<EquipDto> un(@PathVariable String codi) {
         return ResponseEntity.of(gestor.cerca(codi));
     }
 
     // GET /api/equips/disponibles: els que es poden prestar ara
     @GetMapping("/disponibles")
-    public List<Equip> disponibles() {
+    public List<EquipDto> disponibles() {
         return gestor.disponibles();
     }
 
@@ -59,20 +61,20 @@ public class EquipController {
 
     // POST /api/equips: 201 amb l'equip i la capçalera Location, o 409 si el codi ja hi és
     @PostMapping
-    public ResponseEntity<Equip> crea(@RequestBody Equip equip) {
-        Optional<Equip> nou = gestor.crea(equip);
+    public ResponseEntity<EquipDto> crea(@RequestBody EquipPeticio equip) {
+        Optional<EquipDto> nou = gestor.crea(equip);
         if (nou.isEmpty()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
         URI on = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{codi}").buildAndExpand(nou.get().getCodi()).toUri();
+                .path("/{codi}").buildAndExpand(nou.get().codi()).toUri();
         return ResponseEntity.created(on).body(nou.get());
     }
 
     // PUT /api/equips/PROJ-01: 200 amb l'equip modificat, o 404
     @PutMapping("/{codi}")
-    public ResponseEntity<Equip> modifica(@PathVariable String codi, @RequestBody Equip equip) {
-        return ResponseEntity.of(gestor.modifica(codi, equip));
+    public ResponseEntity<EquipDto> modifica(@PathVariable String codi, @RequestBody EquipPeticio peticio) {
+        return ResponseEntity.of(gestor.modifica(codi, peticio));
     }
 
     // DELETE /api/equips/PROJ-01: 204 sense cos, o 404

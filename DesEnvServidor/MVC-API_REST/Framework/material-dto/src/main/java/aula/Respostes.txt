@@ -1,0 +1,18 @@
+1- Aquests valors no s'utilitzen perquè no formen part del record EquipPeticio.
+   - "id": no es copia. MySQL genera automàticament l'identificador quan es guarda l'equip.
+   - "disponible": no es té en compte el valor false que envia el client. El servidor posa disponible a true.
+   - "dataAlta": no es té en compte la data enviada pel client. El servidor posa la data actual amb LocalDate.now().
+   Per això ja no necessitem setId(null): creem una entitat nova amb new Equip(), que té l'ID a null automàticament.
+   Com que EquipPeticio no té camp ID, tampoc podem copiar un identificador enviat pel client.
+
+2- Sí, perque EquipPeticio serveix per rebre les dades que envia el client quan crea o modifica un equip. Per
+   això inclou el preu, perquè necessitem guardar-lo a MySQL.
+   En canvi, EquipDto serveix per retornar les dades al client. En aquest exercici no volem mostrar el
+   preu ni l'ID de MySQL.
+   Per tant, el preu es guarda correctament a la base de dades, encara que no aparegui a la resposta JSON.
+
+3- A material-mysql es retornava l'entitat Equip directament, i per això el JSON mostrava l'ID de MySQL.
+   Ara utilitzem EquipDto, que no conté aquest camp. Això és perquè l'ID de MySQL és un identificador intern
+   de la base de dades i no necessitem exposar-lo al client. Per identificar els equips utilitzem el codi.
+   En canvi, TascaDto sí que conté l'ID perquè, en el cas de les tasques, aquest identificador forma part de
+   les dades que necessitem retornar al client per poder identificar-les.
