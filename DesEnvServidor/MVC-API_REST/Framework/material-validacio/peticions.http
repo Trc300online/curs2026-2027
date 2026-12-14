@@ -1,0 +1,68 @@
+### Obriu aquest fitxer a IntelliJ, amb MySQL i l'aplicació en marxa, i premeu ▶ al costat de cada petició.
+### El comentari de cada una diu què ha de passar quan l'activitat estigui acabada.
+### Ara mateix, l'API accepta qualsevol cosa: provau-les abans de començar, i mirau què respon.
+
+### 201: un equip correcte
+POST http://localhost:8080/api/equips
+Content-Type: application/json
+
+{
+  "codi": "PROJ-02",
+  "tipus": "projector",
+  "descripcio": "BenQ, carro 2",
+  "preu": 529.90
+}
+
+### Part 1. 400: un JSON buit. Ara, un 500 de MySQL: Column 'codi' cannot be null.
+### Part 2. Tres errors: codi, tipus i preu. La descripció no és obligatòria
+POST http://localhost:8080/api/equips
+Content-Type: application/json
+
+{}
+
+### Part 1. 400: un codi en minúscules, un tipus que no existeix i un preu negatiu. Ara, un 201.
+### Part 2. Un error per camp: codi, tipus i preu
+POST http://localhost:8080/api/equips
+Content-Type: application/json
+
+{
+  "codi": "port-9",
+  "tipus": "mòbil",
+  "descripcio": "Samsung",
+  "preu": -10
+}
+
+### Part 1. 400: tres decimals al preu. Ara, un 201, i MySQL l'arrodoneix a 12.35
+POST http://localhost:8080/api/equips
+Content-Type: application/json
+
+{
+  "codi": "TAUL-09",
+  "tipus": "tauleta",
+  "descripcio": "Sense funda",
+  "preu": 12.345
+}
+
+### Part 1. 400: el PUT també valida. Ara, un 200, i PORT-01 queda amb el preu a 0
+PUT http://localhost:8080/api/equips/PORT-01
+Content-Type: application/json
+
+{
+  "codi": "PORT-01",
+  "tipus": "portatil",
+  "descripcio": "Lenovo, aula 204",
+  "preu": 0
+}
+
+### Part 3. 409: PORT-02 està prestat, i no es pot esborrar. Ara, un 204, i PORT-02 desapareix.
+### Si l'esborrau, en reiniciar l'aplicació torna a ser-hi: és a data.sql
+DELETE http://localhost:8080/api/equips/PORT-02
+
+### Part 3. 204: esborrar el projector nou, que no està prestat
+DELETE http://localhost:8080/api/equips/PROJ-02
+
+### Per pensar: un 400 per un JSON mal escrit. Quin format té? És el vostre?
+POST http://localhost:8080/api/equips
+Content-Type: application/json
+
+{ "codi": "PROJ-03"

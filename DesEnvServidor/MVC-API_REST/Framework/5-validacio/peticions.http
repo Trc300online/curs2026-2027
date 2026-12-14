@@ -1,0 +1,65 @@
+### Obriu aquest fitxer a IntelliJ, amb MySQL i l'aplicació en marxa, i premeu ▶ al costat de cada petició.
+### Les peticions de 4-dto, ara amb validació. Usa la seva base de dades, api_tasques_val.
+
+### 201: una tasca correcta
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{
+  "titol": "Fer l'activitat de validació",
+  "feta": false,
+  "dataLimit": "2027-06-30"
+}
+
+### 400: un error per camp. El títol en blanc, sense "feta", i una data passada.
+### (PROVA 2: sense l'@ExceptionHandler, el JSON de Spring Boot)
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{
+  "titol": "   ",
+  "dataLimit": "2020-01-01"
+}
+
+### 400: un JSON buit. A 4-dto era un 400 de Jackson, pel boolean. Ara, només dos errors: la data no és obligatòria
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{}
+
+### 400: el títol massa llarg. A 4-dto, un 500 de MySQL: Data too long for column 'titol'
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{
+  "titol": "Aquest títol és massa llarg perquè té més de cent caràcters, i la columna de MySQL només en pot guardar cent",
+  "feta": false
+}
+
+### 400: el PUT també valida. Canviau l'11 per l'id que us ha tornat el primer POST
+PUT http://localhost:8080/api/tasques/11
+Content-Type: application/json
+
+{
+  "titol": "",
+  "feta": true
+}
+
+### 400, però d'un altre format: el JSON mal escrit no arriba a validar-se. És Jackson qui falla
+POST http://localhost:8080/api/tasques
+Content-Type: application/json
+
+{ "titol": "Sense tancar"
+
+### 404 sense cos: no hi ha cap tasca 0. (PROVA 3: amb @Positive, un 400, però el de Spring Boot)
+GET http://localhost:8080/api/tasques/0
+
+### Per pensar. La tasca 7 ja ha vençut. La volem marcar com a feta, amb la mateixa data: què torna? Té sentit?
+PUT http://localhost:8080/api/tasques/7
+Content-Type: application/json
+
+{
+  "titol": "Repassar els codis d'estat HTTP",
+  "feta": true,
+  "dataLimit": "2026-12-08"
+}
