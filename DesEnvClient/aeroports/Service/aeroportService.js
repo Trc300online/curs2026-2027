@@ -21,6 +21,8 @@ export async function getAeroport() {
         })*/
 }
 
-function aeroportToDomain(a) {
-    return new Aeroport(a.code, a.name, a.lat, a.lon, a.city)
+export function cerca(aeroports, filtro) {
+    return aeroports.filter(aeroport => aeroport.nom.toLowerCase().includes(filtro.toLowerCase()) ||
+        aeroport.codi.toLowerCase().includes(filtro.toLowerCase()) ||
+        aeroport.ciutat.toLowerCase().includes(filtro.toLowerCase()));
 }

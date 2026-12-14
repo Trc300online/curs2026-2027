@@ -1,19 +1,19 @@
-import {getAeroport} from "../Service/aeroportService.js";
+import {getAeroport, cerca} from "../Service/aeroportService.js";
 
 (async () => {
-    pintarInput();
     /*getAeroport().then((r) => {
         console.log(r);
     });*/
     const aeroports = await getAeroport();
-    console.log(aeroports);
-    pintarAeroports(aeroports);
+    pintarInput(aeroports);
 })()
 
-function pintarInput() {
+function pintarInput(aeroports) {
     const input = document.createElement("input");
     input.addEventListener("input", function (){
-        console.log("Dins input", this.value);
+
+        const aeroportsFiltrats = cerca(aeroports, this.value);
+        pintarAeroports(aeroportsFiltrats);
     })
 
     const lable = document.createElement("label");
@@ -25,7 +25,9 @@ function pintarInput() {
 
 export function pintarAeroports(aeroports) {
 
-    console.log(aeroports);
+    if (document.querySelector("#table")) {
+        document.querySelector("#table").remove();
+    }
 
     let table = document.createElement("table");
     table.id = "table";

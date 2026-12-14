@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>The Asteroid Project</title>
+
+    <link rel="stylesheet" href="assets/css/nasa.css">
+</head>
+
+<body>
+    <header>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6e/NASA_Wormball_logo.svg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"
+            alt="logo nasa" width="1200" height="993">
+    </header>
+    <main>
+        <aside>
+            <select id="dates" multiple></select>
+            <button id="cerca">Cerca asteroides</button>
+            <p>Prem Ctrl o Cmd per seleccionar vàries dates a la vegada</p>
+        </aside>
+        <section>
+            <div>
+                <h2>Resultat</h2>
+            </div>
+            <div id="taula">Sense Resultats</div>
+            <div id="paginacio">
+                <button id="anterior">Anterior</button>
+                <button id="seguent">Següent</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://momentjs.com/downloads/moment-with-locales.js"></script>
+    <script src="assets/js/dates.js"></script>
+    <script type="module" src="Domain/Nasa.js"></script>
+    <script type="module" src="Service/NasaService.js"></script>
+    <script type="module" src="View/NasaView.js"></script>
+    <script type="module" src="View/app.js"></script>
+
+
+</body>
+
+
+</html>
