@@ -83,8 +83,22 @@ public class GestorMaterial {
 
     /** Fals si no existia. Ara esborra l'equip encara que estigui prestat. */
     @Transactional
-    public boolean esborra(String codi) {
-        return equips.deleteByCodi(codi) > 0;
+    public ResultatEsborrat esborra(String codi) {
+        Optional<Equip> trobat = equips.findByCodi(codi);
+
+        if (trobat.isEmpty()) {
+            return ResultatEsborrat.NO_EXISTEIX;
+        }
+
+        Equip equip = trobat.get();
+
+        if (!equip.isDisponible()) {
+            return ResultatEsborrat.PRESTAT;
+        }
+
+        equips.deleteByCodi(codi);
+
+        return ResultatEsborrat.ESBORRAT;
     }
 
     // ── El préstec

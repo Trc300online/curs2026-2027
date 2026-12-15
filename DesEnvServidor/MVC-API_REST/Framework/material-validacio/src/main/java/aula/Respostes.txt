@@ -1,0 +1,10 @@
+1- El 400 és perquè les dades no compleixen les validacions (@Pattern). El 409 és perquè l'equip està
+   prestat i existeix una regla de negoci que impedeix esborrar-lo. Necessitam consultar la base de dades.
+
+2- - @NotNull: evita valors null.
+   - @Pattern: comprova el format del codi.
+   - @NotBlank: evita textos buits o amb espais.
+   Si posam les tres anotacions i enviam "", fallen @NotBlank i @Pattern, i el client rep un 400.
+
+3- No, perquè el codi ja està a la URL. Podem crear un DTO específic per al PUT sense
+   el camp codi, ja que utilitzam el de la URL per identificar l'equip.
