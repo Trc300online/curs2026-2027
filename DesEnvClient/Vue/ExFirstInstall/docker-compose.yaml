@@ -1,0 +1,13 @@
+name: politecnicllevant-vue
+services:
+  vue:
+    container_name: hello-world
+    build:
+      dockerfile: vue/Dockerfile
+    tty: true
+    stdin_open: true
+    working_dir: "/app"
+    volumes:
+      - "./:/app"
+    ports:
+      - "5173:5173"
