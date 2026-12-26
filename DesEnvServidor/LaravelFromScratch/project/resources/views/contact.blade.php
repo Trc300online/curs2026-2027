@@ -1,16 +1,7 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Document</title>
-</head>
-<body>
+<x-layout>
     <h1>Contact US!</h1>
 
-    <p>asdfasdf  asdf asdf   asdf asdf  asdf asdf </p>
-    <div>
-        <a href="/">Return Home</a>
-    </div>
-</body>
-</html>
+    <x-card class="max-w-400">
+        <p>placeholder for the contact form.</p>
+    </x-card>
+</x-layout>
